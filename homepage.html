@@ -1,44 +1,324 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Autoescola São Gotardo | Área do Aluno">
+    <meta property="og:description" content="Acesse sua video aulas">
+    <meta property="og:url" content="https://autoescolasaogotardo.com.br/homepage.html">
+    <meta property="og:site_name" content="Autoescola São Gotardo">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel do Aluno | São Gotardo</title>
+    <link rel="icon" type="image/png" href="favicon.ico">
+    <title>Painel do Aluno | Autoescola São Gotardo</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
-    <nav class="navbar">
-        <div class="logo">
-            <img src="Logo.png" alt="Logo Autoescola São Gotardo" class="nav-logo">
-            <span></span>
-        </div>
-        <ul class="nav-links">
-            <li><a href="index.html" class="active">Meus Cursos</a></li>
+
+    <nav class="navbarc">
+
+        <a href="index.html" class="logo">
+            <div class="logo">
+                <img src="Logo.png" alt="Autoescola São Gotardo" class="nav-logo">
+            </div>
+        </a>
+
+        <ul class="nav-links" id="menuAluno">
+            <li><a href="homepage.html" class="active">Cursos</a></li>
+            <li><a href="simulado.html">Simulados</a></li>
             <li><a href="javascript:void(0)" onclick="logout()">Sair</a></li>
         </ul>
+
+        <div class="nav-controls">
+            <button id="themeToggleBtn"class="btn-theme-toggle"title="Alternar Modo Claro/Escuro"aria-label="Alternar tema">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+
+            <button type="button"id="mobileMenuBtn"class="btn-menu-principal"aria-label="Abrir menu"aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
     </nav>
 
-    <main style="padding: 120px 5% 40px; max-width: 1200px; margin: 0 auto;">
-        <h1 class="gradient-text" style="font-size: 2.5rem;">Olá, <span id="displayNome">Aluno</span>!</h1>
-        <p style="color: var(--text-dim); margin-bottom: 40px;">Continue seus estudos de onde parou.</p>
 
-        <div class="course-card" style="max-width: 400px;">
-            <div style="height: 180px; background: url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=400') center/cover;"></div>
-            <div style="padding: 25px;">
-                <h3 style="margin-bottom: 15px;">Legislação Completa</h3>
-                <div style="margin-bottom: 20px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px;">
-                        <span>Seu Progresso</span>
-                        <span id="porcentagemTexto">0%</span>
+    <main class="painel-container">
+
+        <!-- CURSO LIBERADO -->
+        <div id="cursoLiberado" class="hidden">
+
+            <div class="grid-cursos">
+
+                <article class="course-card">
+
+                    <div class="module-image" style="background-image: url('');">
+
+                        <div class="module-overlay"></div>
+
+                        <span id="status-badge" class="module-badge">
+                            ▶ Em Progresso
+                        </span>
+
+                        <div class="module-image-title">
+
+                            <span class="module-category">
+                                <i class="fas fa-book-open"></i>
+                                Formação Teórica
+                            </span>
+
+                            <h2>Curso Completo de Legislação</h2>
+
+                        </div>
+
                     </div>
-                    <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
-                        <div id="barraProgressoFill" style="height: 100%; background: var(--primary); width: 0%; transition: 0.5s;"></div>
+
+
+                    <div class="course-body">
+
+                        <p class="course-description">
+                            Aulas teóricas completas: Legislação de Trânsito,
+                            Direção Defensiva, Primeiros Socorros,
+                            Meio Ambiente e Mecânica Básica.
+                        </p>
+
+
+                        <!-- PROGRESSO DO CURSO -->
+                        <div class="progress-card-container">
+
+                            <div class="progress-header-info">
+
+                                <span class="progress-label">
+                                    <i class="fas fa-chart-line"></i>
+                                    Progresso do Módulo
+                                </span>
+
+                                <span
+                                    id="texto-progresso-total"
+                                    class="progress-value">
+                                    0%
+                                </span>
+
+                            </div>
+
+
+                            <div class="progress-track">
+
+                                <div
+                                    id="barra-progresso-total"
+                                    class="progress-fill-bar"
+                                    style="width: 0%;">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <a
+                            href="cursos.html"
+                            class="btn-send"
+                            style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;">
+
+                            <i class="fas fa-play"></i>
+                            Continuar de onde parou
+
+                        </a>
+
                     </div>
-                </div>
-                <button class="btn-send" style="width: 100%;" onclick="window.location.href='cursos.html'">Acessar Aulas</button>
+
+                </article>
+
             </div>
+
         </div>
+
+
+        <!-- CURSO BLOQUEADO -->
+        <div id="cursoBloqueado" class="course-card course-card-blocked hidden">
+
+            <div class="blocked-icon-wrapper">
+                <i class="fas fa-lock"></i>
+            </div>
+
+            <h3>Acesso Restrito</h3>
+
+            <p class="painel-subtitle">
+                Seu acesso ao curso teórico ainda não foi liberado.
+                Entre em contato com a secretaria da autoescola.
+            </p>
+
+        </div>
+
     </main>
+
+
+    <!-- SCRIPT PRINCIPAL -->
     <script src="script.js"></script>
+
+
+    <!-- SCRIPT DO PAINEL -->
+    <script>
+
+        document.addEventListener('DOMContentLoaded', async function () {
+
+            // ==========================================
+            // 1. NOME DO ALUNO
+            // ==========================================
+
+            const nome = localStorage.getItem('user_name') || 'Aluno';
+
+            const elNome = document.getElementById('displayNome');
+
+            if (elNome) {
+                elNome.innerText = nome.split(' ')[0];
+            }
+
+
+            // ==========================================
+            // 2. VERIFICAR LIBERAÇÃO DO CURSO
+            // ==========================================
+
+            const permissao = localStorage.getItem('permissao_curso');
+
+            const areaLiberada = document.getElementById('cursoLiberado');
+            const areaBloqueada = document.getElementById('cursoBloqueado');
+
+            if (permissao === 'SIM') {
+
+                areaLiberada.classList.remove('hidden');
+                areaBloqueada.classList.add('hidden');
+
+            } else {
+
+                areaLiberada.classList.add('hidden');
+                areaBloqueada.classList.remove('hidden');
+
+            }
+
+
+            // ==========================================
+            // 3. CARREGAR AULAS DO SERVIDOR
+            // ==========================================
+
+            if (typeof carregarVideosDoBackend === 'function') {
+
+                await carregarVideosDoBackend();
+
+            }
+
+
+            // ==========================================
+            // 4. RECUPERAR PROGRESSO
+            // ==========================================
+
+            let percentual = 0;
+
+            const progressoServidor = localStorage.getItem('progresso_servidor');
+
+            if (progressoServidor !== null) {
+
+                // Prioriza o percentual salvo na planilha
+                percentual = typeof normalizarPercentual === 'function'
+                    ? normalizarPercentual(progressoServidor)
+                    : Math.max(0, Math.min(100, parseInt(progressoServidor) || 0));
+
+            } else {
+
+                // Se ainda não houver percentual do servidor,
+                // utiliza as aulas concluídas no navegador.
+
+                let concluidas = [];
+
+                try {
+
+                    concluidas = JSON.parse(
+                        localStorage.getItem('aulas_concluidas')
+                    ) || [];
+
+                } catch (erro) {
+
+                    console.error('Erro ao recuperar aulas concluídas:', erro);
+
+                }
+
+                const aulas = Array.isArray(window.CURSO_LEGISLACAO)
+                    ? window.CURSO_LEGISLACAO
+                    : [];
+
+                const idsAulas = new Set(
+                    aulas.map(aula => String(aula.id))
+                );
+
+                const qtdConcluidas = concluidas.filter(
+                    id => idsAulas.has(String(id))
+                ).length;
+
+                percentual = aulas.length > 0
+                    ? Math.round((qtdConcluidas / aulas.length) * 100)
+                    : 0;
+
+            }
+
+
+            // ==========================================
+            // 5. ATUALIZAR TEXTO E BARRA DE PROGRESSO
+            // ==========================================
+
+            const textoPorc = document.getElementById('texto-progresso-total');
+
+            const barraPorc = document.getElementById('barra-progresso-total');
+
+            if (textoPorc) {
+
+                textoPorc.textContent = percentual + '%';
+
+            }
+
+            if (barraPorc) {
+
+                barraPorc.style.width = '0%';
+
+                requestAnimationFrame(() => {
+
+                    barraPorc.style.width = percentual + '%';
+
+                });
+
+            }
+
+
+            // ==========================================
+            // 6. ATUALIZAR STATUS DO CURSO
+            // ==========================================
+
+            const badge = document.getElementById('status-badge');
+
+            if (badge) {
+
+                if (percentual >= 100) {
+
+                    badge.innerText = '✅ Concluído';
+                    badge.style.background = '#10b981';
+
+                } else if (percentual > 0) {
+
+                    badge.innerText = '▶ Em Progresso';
+                    badge.style.background = '#a855f7';
+
+                } else {
+
+                    badge.innerText = '🔒 Não Iniciado';
+                    badge.style.background = '#64748b';
+
+                }
+
+            }
+
+        });
+
+    </script>
+
 </body>
 </html>

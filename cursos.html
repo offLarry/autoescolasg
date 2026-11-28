@@ -1,189 +1,633 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aulas | São Gotardo</title>
+
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
-    <nav class="navbar">
-        <ul class="nav-linksc">
-            <li><a href="cursoshome.html"><i class="fas fa-arrow-left"></i> Voltar</a></li>
+
+    <!-- MENU SUPERIOR -->
+    <nav class="navbarc">
+        <ul class="nav-links" id="menuAluno">
+            <li><a href="homepage.html">Voltar</a></li>     
         </ul>
+        <a href="index.html" class="logo">
+            <div class="logo">
+                <img src="Logo.png" alt="Autoescola São Gotardo" class="nav-logo">
+            </div>
+        </a>
+
+        <div class="nav-controls">
+            <button id="themeToggleBtn"class="btn-theme-toggle"title="Alternar Modo Claro/Escuro"aria-label="Alternar tema">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+
+            <button type="button"id="mobileMenuBtn"class="btn-menu-principal"aria-label="Abrir menu"aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
     </nav>
 
+    <!-- ÁREA PRINCIPAL DE ESTUDO -->
     <div class="estudo-wrapper">
+
         <main class="video-main-container">
+
             <div class="video-wrapper">
-                <iframe id="mainVideoPlayer" allow="autoplay"></iframe>
+
+                <iframe
+                    id="mainVideoPlayer"
+                    allow="autoplay">
+                </iframe>
+
                 <div id="videoPlaceholder">
+
                     <i class="fas fa-play-circle"></i>
+
                     <span>Selecione uma aula na lista</span>
+
                 </div>
+
             </div>
+
+
+            <!-- INFORMAÇÕES DA AULA -->
             <div class="video-info-bar">
+
                 <div>
+
                     <h2 id="lessonTitle">Bem-vindo</h2>
+
                     <p id="moduloSubtitulo">Módulo de Legislação</p>
+
                 </div>
-                <button id="btnConcluir" onclick="concluirAula()">✅ Concluir Aula</button>
+
+                <button
+                    id="btnConcluir"
+                    onclick="concluirAula()">
+
+                    ✅ Concluir Aula
+
+                </button>
+
             </div>
+
         </main>
 
+
+        <!-- LISTA DE AULAS DESKTOP -->
         <aside class="sidebar-aulas">
+
             <div class="sidebar-header">
+
                 <h3>Lista de Aulas</h3>
+
                 <div class="sidebar-progress">
+
                     <span>Progresso</span>
+
                     <span id="sidebar-porc">0%</span>
+
                 </div>
+
                 <div class="sidebar-progress-bar">
-                    <div class="sidebar-progress-fill" id="sidebar-barra"></div>
+
+                    <div
+                        class="sidebar-progress-fill"
+                        id="sidebar-barra"
+                        style="width: 0%;">
+
+                    </div>
+
                 </div>
+
             </div>
+
             <div class="sidebar-lista" id="lista-aulas"></div>
+
         </aside>
+
     </div>
 
-    <!-- OVERLAY -->
-    <div id="drawer-overlay" onclick="fecharDrawer()"></div>
 
-    <!-- DRAWER MOBILE -->
+    <!-- OVERLAY MOBILE -->
+    <div
+        id="drawer-overlay"
+        onclick="fecharDrawer()">
+    </div>
+
+
+    <!-- MENU MOBILE -->
     <div id="drawer-aulas">
+
         <div class="drawer-handle"></div>
+
         <div class="drawer-header">
+
             <h3>Lista de Aulas</h3>
-            <button class="drawer-close" onclick="fecharDrawer()"><i class="fas fa-times"></i></button>
+
+            <button
+                class="drawer-close"
+                onclick="fecharDrawer()">
+
+                <i class="fas fa-times"></i>
+
+            </button>
+
         </div>
+
+
+        <!-- PROGRESSO MOBILE -->
         <div class="drawer-progress">
+
             <div class="drawer-progress-info">
+
                 <span>Progresso</span>
+
                 <span id="drawer-porc">0%</span>
+
             </div>
+
             <div class="drawer-progress-bar">
-                <div class="drawer-progress-fill" id="drawer-barra"></div>
+
+                <div
+                    class="drawer-progress-fill"
+                    id="drawer-barra"
+                    style="width: 0%;">
+
+                </div>
+
             </div>
+
         </div>
+
+
         <div class="drawer-lista" id="lista-aulas-mobile"></div>
+
     </div>
+
 
     <!-- BARRA INFERIOR MOBILE -->
     <div id="mobile-bar">
-        <button id="btnConcluirMobile" onclick="concluirAula()">✅ Concluir Aula</button>
-        <button id="btnAbrirLista" onclick="abrirDrawer()">
-            <i class="fas fa-list"></i> Aulas
+
+        <button
+            id="btnConcluirMobile"
+            onclick="concluirAula()">
+
+            ✅ Concluir Aula
+
         </button>
+
+        <button
+            id="btnAbrirLista"
+            onclick="abrirDrawer()">
+
+            <i class="fas fa-list"></i> Aulas
+
+        </button>
+
     </div>
 
+
+    <!-- SCRIPT PRINCIPAL -->
     <script src="script.js"></script>
+
+
+    <!-- SCRIPT DO CURSO -->
     <script>
-        function abrirDrawer() {
-            document.getElementById('drawer-aulas').classList.add('aberto');
-            document.getElementById('drawer-overlay').style.display = 'block';
-            document.body.style.overflow = 'hidden';
+
+        // ==========================================
+        // NORMALIZAR PERCENTUAL
+        // ==========================================
+
+        function obterPercentualAtual() {
+
+            const salvo = localStorage.getItem('progresso_servidor');
+
+            if (salvo !== null) {
+
+                if (typeof normalizarPercentual === 'function') {
+                    return normalizarPercentual(salvo);
+                }
+
+                const numero = parseFloat(
+                    String(salvo).replace('%', '').replace(',', '.')
+                );
+
+                return Number.isFinite(numero)
+                    ? Math.max(0, Math.min(100, Math.round(numero)))
+                    : 0;
+            }
+
+            const aulas = window.CURSO_LEGISLACAO || [];
+
+            let concluidas = [];
+
+            try {
+
+                concluidas = JSON.parse(
+                    localStorage.getItem('aulas_concluidas')
+                ) || [];
+
+            } catch (erro) {
+
+                console.error('Erro ao recuperar aulas concluídas:', erro);
+
+            }
+
+            const idsValidos = new Set(
+                aulas.map(aula => String(aula.id))
+            );
+
+            const quantidade = concluidas.filter(
+                id => idsValidos.has(String(id))
+            ).length;
+
+            return aulas.length > 0
+                ? Math.round((quantidade / aulas.length) * 100)
+                : 0;
         }
+
+
+        // ==========================================
+        // ATUALIZAR TODAS AS BARRAS DE PROGRESSO
+        // ==========================================
+
+        function atualizarBarrasProgresso() {
+
+            const percentual = obterPercentualAtual();
+
+            // Textos
+            ['sidebar-porc', 'drawer-porc'].forEach(id => {
+
+                const elemento = document.getElementById(id);
+
+                if (elemento) {
+                    elemento.textContent = percentual + '%';
+                }
+
+            });
+
+            // Barras
+            ['sidebar-barra', 'drawer-barra'].forEach(id => {
+
+                const elemento = document.getElementById(id);
+
+                if (elemento) {
+
+                    elemento.style.width = percentual + '%';
+
+                }
+
+            });
+
+        }
+
+
+        // ==========================================
+        // ABRIR MENU MOBILE
+        // ==========================================
+
+        function abrirDrawer() {
+
+            document.getElementById('drawer-aulas')
+                .classList.add('aberto');
+
+            document.getElementById('drawer-overlay')
+                .style.display = 'block';
+
+            document.body.style.overflow = 'hidden';
+
+        }
+
+
+        // ==========================================
+        // FECHAR MENU MOBILE
+        // ==========================================
 
         function fecharDrawer() {
-            document.getElementById('drawer-aulas').classList.remove('aberto');
-            document.getElementById('drawer-overlay').style.display = 'none';
+
+            document.getElementById('drawer-aulas')
+                .classList.remove('aberto');
+
+            document.getElementById('drawer-overlay')
+                .style.display = 'none';
+
             document.body.style.overflow = '';
+
         }
 
+
+        // ==========================================
+        // RENDERIZAR LISTA DE AULAS
+        // ==========================================
+
         function renderizarSidebar() {
+
             const aulasParaExibir = window.CURSO_LEGISLACAO || [];
 
             if (aulasParaExibir.length === 0) {
+
                 ['lista-aulas', 'lista-aulas-mobile'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.innerHTML = '<p style="padding: 15px; color: var(--text-dim); text-align: center;">Carregando aulas...</p>';
+
+                    const elemento = document.getElementById(id);
+
+                    if (elemento) {
+
+                        elemento.innerHTML = `
+                            <p style="
+                                padding: 15px;
+                                color: var(--text-dim);
+                                text-align: center;
+                            ">
+                                Carregando aulas...
+                            </p>
+                        `;
+
+                    }
+
                 });
+
                 return;
             }
 
-            const concluidas = JSON.parse(localStorage.getItem('aulas_concluidas')) || [];
+
+            // Recupera aulas concluídas no navegador
+            let concluidas = [];
+
+            try {
+
+                concluidas = JSON.parse(
+                    localStorage.getItem('aulas_concluidas')
+                ) || [];
+
+            } catch (erro) {
+
+                console.error('Erro ao recuperar aulas concluídas:', erro);
+
+            }
+
+
+            // Remove IDs que não pertencem ao curso
+            const idsValidos = new Set(
+                aulasParaExibir.map(aula => String(aula.id))
+            );
+
+            concluidas = concluidas.filter(
+                id => idsValidos.has(String(id))
+            );
+
+
             const idAtual = localStorage.getItem('aula_atual_id');
-            const qtdConcluidas = concluidas.filter(id => aulasParaExibir.find(a => a.id === id)).length;
-            const porc = Math.round((qtdConcluidas / aulasParaExibir.length) * 100);
 
-            ['sidebar-porc', 'drawer-porc'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.innerText = porc + '%';
-            });
 
-            setTimeout(() => {
-                ['sidebar-barra', 'drawer-barra'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.style.width = porc + '%';
-                });
-            }, 100);
+            // Atualiza as barras com o percentual da planilha
+            atualizarBarrasProgresso();
 
+
+            // Renderiza lista desktop e mobile
             ['lista-aulas', 'lista-aulas-mobile'].forEach(containerId => {
+
                 const container = document.getElementById(containerId);
+
                 if (!container) return;
+
                 container.innerHTML = '';
 
+
                 aulasParaExibir.forEach(aula => {
+
                     const jaFeita = concluidas.includes(aula.id);
+
                     const isAtiva = idAtual === aula.id;
+
                     const item = document.createElement('div');
-                    item.className = `btn-aula ${isAtiva ? 'active' : ''} ${jaFeita ? 'concluida' : ''}`;
+
+                    item.className = `
+                        btn-aula
+                        ${isAtiva ? 'active' : ''}
+                        ${jaFeita ? 'concluida' : ''}
+                    `;
+
                     item.innerHTML = `
                         <div class="aula-icone">
-                            <i class="fas ${jaFeita ? 'fa-check' : (isAtiva ? 'fa-play' : 'fa-circle')}"></i>
+                            <i class="fas ${
+                                jaFeita
+                                    ? 'fa-check'
+                                    : (isAtiva ? 'fa-play' : 'fa-circle')
+                            }"></i>
                         </div>
-                        <strong>${aula.title}</strong>
+
+                        <strong>${escapeHTML(aula.title)}</strong>
                     `;
+
+
                     item.onclick = () => {
+
                         localStorage.setItem('aula_atual_id', aula.id);
+
                         carregarAula(aula);
+
                         fecharDrawer();
+
                         renderizarSidebar();
+
                     };
+
+
                     container.appendChild(item);
+
                 });
+
             });
+
         }
+
+
+        // ==========================================
+        // CARREGAR AULA SELECIONADA
+        // ==========================================
 
         function carregarAula(aula) {
-            document.getElementById('videoPlaceholder').style.display = 'none';
+
+            document.getElementById('videoPlaceholder')
+                .style.display = 'none';
+
             const player = document.getElementById('mainVideoPlayer');
+
             player.style.display = 'block';
+
             player.src = aula.url;
+
             document.getElementById('lessonTitle').innerText = aula.title;
+
             document.getElementById('btnConcluir').style.display = 'block';
+
             document.getElementById('btnConcluirMobile').style.display = 'block';
+
         }
+
+
+        // ==========================================
+        // CONCLUIR AULA
+        // ==========================================
 
         async function concluirAula() {
+
             const idAtual = localStorage.getItem('aula_atual_id');
-            if (!idAtual) return alert("Selecione uma aula primeiro!");
-            let concluidas = JSON.parse(localStorage.getItem('aulas_concluidas')) || [];
-            if (!concluidas.includes(idAtual)) {
-                concluidas.push(idAtual);
-                localStorage.setItem('aulas_concluidas', JSON.stringify(concluidas));
-                alert("Presença confirmada ✅");
-                renderizarSidebar();
-                
-                const email = localStorage.getItem('user_email');
-                const totalAulas = (window.CURSO_LEGISLACAO || []).length;
-                if (email && typeof SHEET_API_URL !== 'undefined' && totalAulas > 0) {
-                    const progressoCalc = Math.round((concluidas.length / totalAulas) * 100);
-                    fetch(`${SHEET_API_URL}?acao=atualizarProgresso&email=${encodeURIComponent(email)}&progresso=${progressoCalc}`)
-                        .catch(e => console.log("Erro ao sincronizar progresso:", e));
-                }
-            } else {
-                alert("Você já marcou presença nesta aula.");
+
+            if (!idAtual) {
+                return alert('Selecione uma aula primeiro!');
             }
+
+            const aulas = window.CURSO_LEGISLACAO || [];
+
+            const aulaExiste = aulas.some(
+                aula => String(aula.id) === String(idAtual)
+            );
+
+            if (!aulaExiste) {
+                return alert('Não foi possível identificar esta aula.');
+            }
+
+
+            let concluidas = [];
+
+            try {
+
+                concluidas = JSON.parse(
+                    localStorage.getItem('aulas_concluidas')
+                ) || [];
+
+            } catch (erro) {
+
+                concluidas = [];
+
+            }
+
+
+            if (concluidas.includes(idAtual)) {
+
+                return alert('Você já marcou presença nesta aula.');
+
+            }
+
+
+            // Registra a conclusão
+            concluidas.push(idAtual);
+
+            localStorage.setItem(
+                'aulas_concluidas',
+                JSON.stringify(concluidas)
+            );
+
+
+            // Calcula o percentual usando somente IDs válidos
+            const idsValidos = new Set(
+                aulas.map(aula => String(aula.id))
+            );
+
+            const qtdConcluidas = concluidas.filter(
+                id => idsValidos.has(String(id))
+            ).length;
+
+            const totalAulas = aulas.length;
+
+            const progressoCalc = totalAulas > 0
+                ? Math.round((qtdConcluidas / totalAulas) * 100)
+                : 0;
+
+
+            // Atualiza o progresso local imediatamente
+            localStorage.setItem(
+                'progresso_servidor',
+                progressoCalc
+            );
+
+
+            // Atualiza as barras e a lista
+            renderizarSidebar();
+
+
+            alert('Presença confirmada ✅');
+
+
+            // Envia o percentual para o Google Apps Script
+            const email = localStorage.getItem('user_email');
+
+            if (email && typeof SHEET_API_URL !== 'undefined') {
+
+                const url = `${SHEET_API_URL}?acao=atualizarProgresso&email=${encodeURIComponent(email)}&progresso=${progressoCalc}`;
+
+                fetch(url)
+                    .then(response => {
+
+                        if (!response.ok) {
+                            throw new Error('Falha ao salvar progresso');
+                        }
+
+                        console.log('Progresso enviado para a planilha.');
+
+                    })
+                    .catch(erro => {
+
+                        console.error(
+                            'Erro ao sincronizar progresso:',
+                            erro
+                        );
+
+                    });
+
+            }
+
         }
 
+
+        // ==========================================
+        // CARREGAR CURSO AO ABRIR A PÁGINA
+        // ==========================================
+
         window.addEventListener('DOMContentLoaded', async () => {
+
             if (typeof carregarVideosDoBackend === 'function') {
+
                 await carregarVideosDoBackend();
+
             }
+
             renderizarSidebar();
+
         });
+
+
+        // ==========================================
+        // SINCRONIZAÇÃO ENTRE ABAS DO NAVEGADOR
+        // ==========================================
+
+        window.addEventListener('storage', evento => {
+
+            if (
+                evento.key === 'progresso_servidor' ||
+                evento.key === 'aulas_concluidas'
+            ) {
+
+                atualizarBarrasProgresso();
+
+                renderizarSidebar();
+
+            }
+
+        });
+
     </script>
+
 </body>
 </html>

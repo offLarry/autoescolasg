@@ -22,6 +22,32 @@ async function carregarVideosDoBackend() {
     }
 }
 
+/**
+ * Normaliza o percentual recebido do Google Apps Script.
+ */
+function normalizarPercentual(valor) {
+    const numero = parseFloat(
+        String(valor || '0').replace('%', '').replace(',', '.')
+    );
+
+    if (!Number.isFinite(numero)) return 0;
+
+    return Math.max(0, Math.min(100, Math.round(numero)));
+}
+
+/**
+ * Recebe e armazena o progresso retornado pelo login.
+ */
+function registrarProgressoDoLogin(progresso) {
+    const percentual = normalizarPercentual(progresso);
+
+    localStorage.setItem('progresso_servidor', percentual);
+
+    atualizarInterfaceGeral();
+
+    return percentual;
+}
+
 // LISTA DE INSTRUTORES DA AUTOESCOLA
 const INSTRUTORES = [
     { nome: "Instrutor Clesio", categoria: "Cat. A", descricao: "Aulas práticas para categoria A.", contato: "5534998432264" },
@@ -78,6 +104,87 @@ const VALORES_AULAS_EXTRAS = {
         '20': 0.0
     }
 };
+
+document.addEventListener('DOMContentLoaded', function () {
+    const botao = document.getElementById('mobileMenuBtn');
+    const menu = document.getElementById('menuAluno');
+
+    if (!botao || !menu) return;
+
+    function fecharMenuAluno() {
+        menu.classList.remove('menu-aluno-aberto');
+
+        botao.setAttribute('aria-expanded', 'false');
+        botao.setAttribute('aria-label', 'Abrir menu');
+
+        botao.innerHTML = '<i class="fas fa-bars"></i>';
+    }
+
+    botao.addEventListener('click', function () {
+
+        const aberto = menu.classList.toggle('menu-aluno-aberto');
+
+        botao.setAttribute('aria-expanded', String(aberto));
+        botao.setAttribute(
+            'aria-label',
+            aberto ? 'Fechar menu' : 'Abrir menu'
+        );
+
+        botao.innerHTML = aberto
+            ? '<i class="fas fa-times"></i>'
+            : '<i class="fas fa-bars"></i>';
+    });
+
+    menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', fecharMenuAluno);
+    });
+
+    document.addEventListener('keydown', function (evento) {
+        if (evento.key === 'Escape') fecharMenuAluno();
+    });
+
+});
+
+function iniciarMenuPrincipal() {
+
+        const botao = document.getElementById('btnMenuPrincipal');
+        const menu = document.getElementById('menuPrincipal');
+
+        if (!botao || !menu) return;
+
+        // Evita registrar o evento duas vezes
+        if (botao.dataset.menuInicializado === 'true') return;
+        botao.dataset.menuInicializado = 'true';
+
+        botao.addEventListener('click', function (evento) {
+
+            evento.preventDefault();
+
+            const aberto = menu.classList.toggle('menu-principal-aberto');
+
+            botao.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+
+            botao.innerHTML = aberto
+                ? '<i class="fas fa-times"></i>'
+                : '<i class="fas fa-bars"></i>';
+
+        });
+
+        menu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                menu.classList.remove('menu-principal-aberto');
+                botao.setAttribute('aria-expanded', 'false');
+                botao.innerHTML = '<i class="fas fa-bars"></i>';
+            });
+        });
+
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciarMenuPrincipal);
+    } else {
+        iniciarMenuPrincipal();
+    }
 
 /**
  * Função de Segurança (Sanitização)
@@ -388,28 +495,65 @@ function reveal() {
     });
 }
 
-/**
- * Atualiza o progresso do aluno no Dashboard superior
- */
+
 function atualizarInterfaceGeral() {
-    const concluidas = JSON.parse(localStorage.getItem('aulas_concluidas')) || [];
-    const totalAulas = CURSO_LEGISLACAO.length;
-    
-    // Porcentagem calculada: (aulas assistidas / total) * 100
-    const porcGeral = totalAulas > 0 ? Math.round((concluidas.length / totalAulas) * 100) : 0;
-    
-    const txtGeral = document.getElementById('home-porcentagem');
-    const barGeral = document.getElementById('home-barra-fill');
-    if (txtGeral) txtGeral.innerText = porcGeral + "%";
-    if (barGeral) barGeral.style.width = porcGeral + "%";
+    const progressoServidor = localStorage.getItem('progresso_servidor');
+
+    let percentual = 0;
+
+    // Prioriza o percentual recebido da planilha no login
+    if (progressoServidor !== null) {
+        percentual = normalizarPercentual(progressoServidor);
+    } else {
+        // Caso ainda não exista progresso do servidor,
+        // calcula usando as aulas concluídas no navegador.
+        const aulas = Array.isArray(window.CURSO_LEGISLACAO)
+            ? window.CURSO_LEGISLACAO
+            : [];
+
+        let concluidas = [];
+
+        try {
+            concluidas = JSON.parse(
+                localStorage.getItem('aulas_concluidas')
+            ) || [];
+        } catch (erro) {
+            console.error('Erro ao ler aulas concluídas:', erro);
+        }
+
+        const idsAulas = new Set(
+            aulas.map(aula => String(aula.id))
+        );
+
+        const qtdConcluidas = concluidas.filter(
+            id => idsAulas.has(String(id))
+        ).length;
+
+        percentual = aulas.length > 0
+            ? Math.round((qtdConcluidas / aulas.length) * 100)
+            : 0;
+    }
+
+    const texto = document.getElementById('home-porcentagem');
+    const barra = document.getElementById('home-barra-fill');
+
+    if (texto) texto.innerText = percentual + '%';
+
+    if (barra) barra.style.width = percentual + '%';
 }
+
 
 /**
  * Função de deslogar o aluno
  */
 function logout() {
-    localStorage.clear();               // Remove todas as informações gravadas
-    window.location.replace('index.html'); // Recarrega a página inicial
+    localStorage.removeItem('usuario_logado');
+    localStorage.removeItem('user_name');
+    localStorage.removeItem('user_email');
+    localStorage.removeItem('permissao_curso');
+
+    // Preserva aulas concluídas e preferência de tema
+    window.location.replace('index.html');
 }
 
 /**
@@ -448,27 +592,36 @@ function updateThemeIcon(theme) {
 window.addEventListener("scroll", reveal);
 
 // Executado automaticamente ao terminar de carregar o HTML
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     setTimeout(reveal, 300);
 
     const logado = localStorage.getItem('usuario_logado') === 'true';
     const dashboard = document.getElementById('student-dashboard');
     const navAuth = document.getElementById('nav-auth-container');
 
-    // Se estiver logado, exibe o painel flutuante
     if (logado && dashboard) {
         dashboard.classList.remove('student-dashboard-hidden');
+
         const nome = localStorage.getItem('user_name') || 'Aluno';
         const elNome = document.getElementById('home-nome-aluno');
-        if (elNome) elNome.innerText = escapeHTML(nome.split(' ')[0]);
-        if (navAuth) navAuth.style.display = 'none'; // Oculta o botão "Área do Aluno" da navbar
+
+        if (elNome) {
+            elNome.innerText = escapeHTML(nome.split(' ')[0]);
+        }
+
+        if (navAuth) {
+            navAuth.style.display = 'none';
+        }
     }
 
     calcularOrcamento();
     renderizarInstrutores();
     initThemeIndex();
     renderizarFiliais();
-    atualizarInterfaceGeral();
-    carregarVideosDoBackend();
-});
 
+    // Primeiro carrega as aulas do servidor
+    await carregarVideosDoBackend();
+
+    // Depois calcula e atualiza o progresso
+    atualizarInterfaceGeral();
+});
