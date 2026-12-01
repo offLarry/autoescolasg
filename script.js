@@ -69,12 +69,12 @@ const FILIAIS = [
 
 // PREÇOS BASE DOS SERVIÇOS
 const PRECOS_BASE = {
-    'A': 811.86,
-    'B': 811.86,
-    'AB': 927.66,
-    'ADC_A': 550.68,
-    'ADC_B': 811.86,
-    'REAB': 615.80    // Reciclagem 
+    'A': 0.0,
+    'B': 0.0,
+    'AB': 0.0,
+    'ADC_A': 0.0,
+    'ADC_B': 0.0,
+    'REAB': 500.0    // Reciclagem 
 };
 
 // VALORES DAS AULAS PRÁTICAS
@@ -104,6 +104,21 @@ const VALORES_AULAS_EXTRAS = {
         '20': 0.0
     }
 };
+
+const TAXA_FIXA_ORCAMENTO = 811.96;
+
+function obterDadosOrcamentoComTaxas() {
+    const checkboxTaxas = document.getElementById('incluirTaxas');
+    const incluirTaxas = checkboxTaxas?.checked === true;
+
+    return {
+        incluirTaxas,
+        taxa: incluirTaxas ? TAXA_FIXA_ORCAMENTO : 0,
+        taxasTexto: incluirTaxas
+            ? TAXA_FIXA_ORCAMENTO.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+            : 'Não incluídas'
+    };
+}
 
 document.addEventListener('DOMContentLoaded', function () {
     const botao = document.getElementById('mobileMenuBtn');
@@ -212,13 +227,21 @@ function calcularOrcamento() {
     const tabelaAulasCategoria = VALORES_AULAS_EXTRAS[tipo] || VALORES_AULAS_EXTRAS['B'];
 
     const valorAdicional = tabelaAulasCategoria[codAula] || 0.00;
-    
-    const total = valorBase + valorAdicional;
+    const dadosTaxas = obterDadosOrcamentoComTaxas();
+    const total = valorBase + valorAdicional + dadosTaxas.taxa;
 
     const display = document.getElementById('valorTotal');
     if (display) {
         display.textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
+
+    const txtTaxas = document.getElementById('txtValorTaxas');
+    if (txtTaxas) {
+        txtTaxas.textContent = dadosTaxas.incluirTaxas
+            ? `Taxas incluídas: ${dadosTaxas.taxasTexto}`
+            : `Adicionar ${TAXA_FIXA_ORCAMENTO.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+    }
+
     return total;
 }
 
@@ -247,11 +270,13 @@ function finalizarNoWhats() {
     const servicoTexto = selectProc ? selectProc.options[selectProc.selectedIndex].text : '';
     const aulaTexto = selectAula ? selectAula.options[selectAula.selectedIndex].text : '';
     const valor = document.getElementById('valorTotal')?.innerText || '';
+    const dadosTaxas = obterDadosOrcamentoComTaxas();
 
     const texto = `Olá! Meu nome é ${nome}. Fiz uma simulação no site da Autoescola São Gotardo:%0A%0A` +
-                  `*Serviço:* ${encodeURIComponent(servicoTexto)}%0A` +
-                  `*Aulas:* ${encodeURIComponent(aulaTexto)}%0A` +
-                  `*Valor Estimado:* ${encodeURIComponent(valor)}%0A%0A` +
+                  `Serviço: ${encodeURIComponent(servicoTexto)}%0A` +
+                  `Aulas: ${encodeURIComponent(aulaTexto)}%0A` +
+                  `Taxas: ${encodeURIComponent(dadosTaxas.taxasTexto)}%0A` +
+                  `Valor Estimado: ${encodeURIComponent(valor)}%0A%0A` +
                   `Gostaria de mais informações para dar início ao processo!`;
 
     const fone = "553436712274";
@@ -268,6 +293,7 @@ function salvarOrcamento() {
     const servicoTexto = selectProc ? selectProc.options[selectProc.selectedIndex].text : '';
     const aulaTexto = selectAula ? selectAula.options[selectAula.selectedIndex].text : '';
     const valor = calcularOrcamento();
+    const dadosTaxas = obterDadosOrcamentoComTaxas();
 
     if (!nome) {
         alert('Por favor, informe seu nome para salvar o orçamento.');
@@ -279,6 +305,7 @@ function salvarOrcamento() {
         cliente: nome,
         servico: servicoTexto,
         aula: aulaTexto,
+        taxas: dadosTaxas.taxasTexto,
         valorTotal: valor,
         data: new Date().toLocaleDateString('pt-BR')
     };
@@ -297,6 +324,7 @@ function imprimirOrcamento() {
     const servicoTexto = selectProc ? selectProc.options[selectProc.selectedIndex].text : '';
     const aulaTexto = selectAula ? selectAula.options[selectAula.selectedIndex].text : '';
     const valor = calcularOrcamento();
+    const dadosTaxas = obterDadosOrcamentoComTaxas();
 
     if (!nome) {
         alert('Por favor, digite seu nome antes de imprimir.');
@@ -308,6 +336,7 @@ function imprimirOrcamento() {
     document.getElementById('printNome').textContent = nome;
     document.getElementById('printServico').textContent = servicoTexto;
     document.getElementById('printAula').textContent = aulaTexto;
+    document.getElementById('printTaxas').textContent = dadosTaxas.taxasTexto;
     document.getElementById('printData').textContent = new Date().toLocaleDateString('pt-BR');
     document.getElementById('printValor').textContent = valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -335,6 +364,7 @@ function baixarPDF4PorFolha() {
 
     const servico = selectProc ? selectProc.options[selectProc.selectedIndex].text : '';
     const aula = selectAula ? selectAula.options[selectAula.selectedIndex].text : '';
+    const dadosTaxas = obterDadosOrcamentoComTaxas();
     const valor = calcularOrcamento().toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const data = new Date().toLocaleDateString('pt-BR');
 
@@ -369,7 +399,8 @@ function baixarPDF4PorFolha() {
         const campos = [
             ['Cliente', nome],
             ['Serviço', servico],
-            ['Aulas extras', aula],
+            ['Aulas', aula],
+            ['Taxas', dadosTaxas.taxasTexto],
             ['Emissão', data]
         ];
         campos.forEach(([rotulo, texto]) => {

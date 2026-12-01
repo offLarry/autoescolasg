@@ -222,10 +222,18 @@
                     <i class="fas fa-info-circle"></i> <span id="txtInfoAula">Pacote Padrão Selecionado.</span>
                 </div>
 
+                <label class="taxas-checkbox" for="incluirTaxas">
+                    <input type="checkbox" id="incluirTaxas" onchange="calcularOrcamento()">
+                    <span>
+                        <strong>INCLUIR TAXAS</strong>
+                        <small id="txtValorTaxas">Adicionar R$ 811,96</small>
+                    </span>
+                </label>
+
                 <div class="orcamento-resultado">
                     <div class="valor-box">
                         <span>Valor Total Estimado:</span>
-                        <h3 id="valorTotal">R$ 811.86,00</h3>
+                        <h3 id="valorTotal">R$ 0,00</h3>
                     </div>
                     <p class="orcamento-nota"><i class="fas fa-shield-check"></i> Valores calculados com base nas taxas atuais. Condições sujeitas a consulta exata no balcão.</p>
                 </div>
@@ -233,12 +241,6 @@
                 <div class="orcamento-actions">
                     <button type="button" class="btn-send" onclick="finalizarNoWhats()">
                         <i class="fab fa-whatsapp"></i> Enviar para WhatsApp
-                    </button>
-                    <button type="button" class="btn-outline-action" onclick="imprimirOrcamento()">
-                        <i class="fas fa-print"></i> Gerar PDF / Imprimir
-                    </button>
-                    <button type="button" class="btn-outline-action" onclick="baixarPDF4PorFolha()">
-                        <i class="fas fa-file-pdf"></i> Baixar PDF (4 por folha)
                     </button>
                 </div>
             </form>
@@ -306,6 +308,7 @@
             <p><strong>Nome do Cliente:</strong> <span id="printNome">-</span></p>
             <p><strong>Serviço / Categoria:</strong> <span id="printServico">-</span></p>
             <p><strong>Módulo / Aulas Extras:</strong> <span id="printAula">-</span></p>
+            <p><strong>Taxas:</strong> <span id="printTaxas">Não incluídas</span></p>
             <p><strong>Data da Emissão:</strong> <span id="printData">-</span></p>
             <h3 class="print-total"><strong>Valor Total Estimado:</strong> <span id="printValor">R$ 0,00</span></h3>
         </div>

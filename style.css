@@ -743,6 +743,35 @@ header#inicio p {
     gap: 10px;
 }
 
+.taxas-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-main);
+    cursor: pointer;
+}
+
+.taxas-checkbox input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent-purple);
+    cursor: pointer;
+}
+
+.taxas-checkbox span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.taxas-checkbox small {
+    color: var(--text-muted);
+}
+
 .orcamento-resultado {
     background: var(--bg-main);
     border: 1px solid var(--border-color);
@@ -769,6 +798,13 @@ header#inicio p {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+}
+
+.orcamento-actions > button {
+    flex: 1 1 220px;
+    max-width: 320px;
 }
 
 .btn-outline-action {
