@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  
+    <meta charset="UTF-8">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Autoescola São Gotardo | Administrador">
+    <meta property="og:description" content="Acesso ao painel de administração da Autoescola São Gotardo.">
+    <meta property="og:url" content="https://autoescolasaogotardo.com.br/admin.html">
+    <meta property="og:site_name" content="Autoescola São Gotardo">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+
+<title>Painel de Acessos — Autoescola São Gotardo</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --text:#1c2230; --muted:#6b7385; --line:#e4e7ee;
+    --brand:#1d4ed8; --ok:#16a34a; --ok-bg:#dcfce7; --off:#dc2626; --off-bg:#fee2e2;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1218; --card:#181d27; --text:#e8ebf2; --muted:#8b93a7; --line:#262d3b;
+      --brand:#5b8cff; --ok:#4ade80; --ok-bg:#12301e; --off:#f87171; --off-bg:#3a1618; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .hidden{display:none!important}
+
+  /* login */
+  #login{max-width:380px;margin:12vh auto 0;padding:24px}
+  #login label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=password],input[type=search]{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--text);font-size:15px}
+  input:focus{outline:2px solid var(--brand);outline-offset:1px}
+  .btn{padding:11px 16px;border:0;border-radius:10px;background:var(--brand);color:#fff;
+    font-size:15px;font-weight:600;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .erro{color:var(--off);font-size:13px;min-height:18px;margin:10px 0 0}
+
+  /* topo */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  .stat{padding:14px 16px}
+  .stat b{display:block;font-size:24px}
+  .stat span{font-size:12px;color:var(--muted)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .tools input{flex:1;min-width:200px}
+  .chips{display:flex;gap:6px}
+  .chip{padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+    color:var(--muted);font-size:13px;cursor:pointer}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* lista */
+  .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .avatar{flex:none;width:38px;height:38px;border-radius:50%;background:var(--bg);
+    display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--muted)}
+  .info{flex:1;min-width:0}
+  .nome{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+  .pill.on{background:var(--ok-bg);color:var(--ok)}
+  .pill.off{background:var(--off-bg);color:var(--off)}
+  .vazio{padding:30px;text-align:center;color:var(--muted)}
+
+  /* switch */
+  .sw{flex:none;position:relative;width:46px;height:26px;border-radius:999px;border:0;
+    background:#9aa3b5;cursor:pointer;transition:background .15s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:transform .15s}
+  .sw[aria-checked=true]{background:var(--ok)}
+  .sw[aria-checked=true]::after{transform:translateX(20px)}
+  .sw:disabled{opacity:.5;cursor:wait}
+
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2230;color:#fff;
+    padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+  #toast.show{opacity:1}
+  @media(max-width:520px){ .pill{display:none} }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="card">
+  <h1>Painel de Acessos</h1>
+  <p class="sub">Autoescola São Gotardo</p>
+  <form id="formLogin">
+    <label for="chave">Chave de administrador</label>
+    <input type="password" id="chave" autocomplete="current-password" required>
+    <p class="erro" id="erroLogin"></p>
+    <button class="btn" id="btnEntrar" type="submit" style="width:100%">Entrar</button>
+  </form>
+</div>
+
+<!-- PAINEL -->
+<div id="painel" class="wrap hidden">
+  <div class="top">
+    <div>
+      <h1>Acessos ao curso</h1>
+      <p class="sub">Libere ou bloqueie alunos. A alteração vai direto para a planilha.</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" id="btnAtualizar">Atualizar</button>
+      <button class="btn ghost" id="btnSair">Sair</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><b id="sTotal">0</b><span>Alunos</span></div>
+    <div class="card stat"><b id="sOk" style="color:var(--ok)">0</b><span>Liberados</span></div>
+    <div class="card stat"><b id="sOff" style="color:var(--off)">0</b><span>Bloqueados</span></div>
+  </div>
+
+  <div class="tools">
+    <input type="search" id="busca" placeholder="Buscar por nome ou e-mail">
+    <div class="chips">
+      <button class="chip on" data-f="todos">Todos</button>
+      <button class="chip" data-f="off">Bloqueados</button>
+      <button class="chip" data-f="on">Liberados</button>
+    </div>
+  </div>
+
+  <div class="card" id="lista"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // ▼▼▼ COLE AQUI a URL do seu Web App (termina em /exec) ▼▼▼
+  const API_URL = "https://script.google.com/macros/s/AKfycbz26Dssa2Oh6hEo8dnEXXywmIl6EBbCb9Qv3UVRfr_If8oRA3PjNcf1CYAIgToxqNwy/exec";
+
+  let chave = "";
+  let alunos = [];
+  let filtro = "todos";
+
+  const $ = id => document.getElementById(id);
+
+  async function api(params) {
+    const url = API_URL + "?" + new URLSearchParams(params).toString();
+    const r = await fetch(url);
+    return r.json();
+  }
+
+  function norm(s) {
+    return (s || "").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  async function carregar() {
+    const res = await api({ acao: "adminListar", chave });
+    if (!res.ok) throw new Error(res.erro || "erro");
+    alunos = res.alunos;
+    render();
+  }
+
+  function render() {
+    const q = norm($("busca").value);
+    const total = alunos.length;
+    const ok = alunos.filter(a => a.liberado).length;
+    $("sTotal").textContent = total;
+    $("sOk").textContent = ok;
+    $("sOff").textContent = total - ok;
+
+    const vis = alunos.filter(a => {
+      if (filtro === "on" && !a.liberado) return false;
+      if (filtro === "off" && a.liberado) return false;
+      return !q || norm(a.nome).includes(q) || norm(a.email).includes(q);
+    });
+
+    const lista = $("lista");
+    lista.textContent = "";
+    if (!vis.length) {
+      const d = document.createElement("div");
+      d.className = "vazio";
+      d.textContent = "Nenhum aluno encontrado.";
+      lista.appendChild(d);
+      return;
+    }
+
+    vis.forEach(a => {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const av = document.createElement("div");
+      av.className = "avatar";
+      av.textContent = (a.nome.trim()[0] || "?").toUpperCase();
+
+      const info = document.createElement("div");
+      info.className = "info";
+      const nome = document.createElement("div");
+      nome.className = "nome";
+      nome.textContent = a.nome;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const partes = [a.email];
+      if (a.cadastro) partes.push("cadastro " + a.cadastro);
+      partes.push("progresso " + a.progresso);
+      meta.textContent = partes.join(" · ");
+      info.append(nome, meta);
+
+      const pill = document.createElement("span");
+      pill.className = "pill " + (a.liberado ? "on" : "off");
+      pill.textContent = a.liberado ? "Liberado" : "Bloqueado";
+
+      const sw = document.createElement("button");
+      sw.className = "sw";
+      sw.setAttribute("role", "switch");
+      sw.setAttribute("aria-checked", a.liberado);
+      sw.setAttribute("aria-label", "Acesso de " + a.nome);
+      sw.onclick = () => alternar(a, sw);
+
+      row.append(av, info, pill, sw);
+      lista.appendChild(row);
+    });
+  }
+
+  async function alternar(aluno, sw) {
+    const novo = !aluno.liberado;
+    sw.disabled = true;
+    try {
+      const res = await api({
+        acao: "adminSetAcesso",
+        chave,
+        email: aluno.email,
+        valor: novo ? "SIM" : "NÃO"
+      });
+      if (!res.ok) throw new Error(res.erro || "erro");
+      aluno.liberado = res.liberado;
+      toast(aluno.nome.split(" ")[0] + (aluno.liberado ? " liberado" : " bloqueado"));
+    } catch (e) {
+      toast("Não foi possível alterar. Tente de novo.");
+    }
+    render();
+  }
+
+  // eventos
+  $("formLogin").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    $("erroLogin").textContent = "";
+    $("btnEntrar").disabled = true;
+    chave = $("chave").value;
+    try {
+      await carregar();
+      sessionStorage.setItem("adminKey", chave);
+      $("login").classList.add("hidden");
+      $("painel").classList.remove("hidden");
+    } catch (e) {
+      $("erroLogin").textContent = "Chave inválida ou servidor indisponível.";
+    }
+    $("btnEntrar").disabled = false;
+  });
+
+  $("btnAtualizar").onclick = async () => {
+    try { await carregar(); toast("Lista atualizada"); }
+    catch (e) { toast("Erro ao atualizar"); }
+  };
+
+  $("btnSair").onclick = () => {
+    sessionStorage.removeItem("adminKey");
+    location.reload();
+  };
+
+  $("busca").addEventListener("input", render);
+
+  document.querySelectorAll(".chip").forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
+      c.classList.add("on");
+      filtro = c.dataset.f;
+      render();
+    };
+  });
+
+  // reabre sessão se a chave ainda estiver guardada nesta aba
+  (async () => {
+    const salva = sessionStorage.getItem("adminKey");
+    if (!salva) return;
+    chave = salva;
+    try {
+      await carregar();
+      $("login").classList.add("hidden");
+      $("painel").classList.remove("hidden");
+    } catch (e) { sessionStorage.removeItem("adminKey"); }
+  })();
+</script>
+</body>
+</html>
