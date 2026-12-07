@@ -80,16 +80,28 @@ const PRECOS_BASE = {
 // VALORES DAS AULAS PRÁTICAS
 const VALORES_AULAS_EXTRAS = {
     'A': {
-        '2': 380.00,  
-        '5': 575.00,  
-        '10': 900.00,   
-        '20': 1600.00   
+        '2': 360.00,  
+        '5': 555.00,  
+        '10': 880.00,   
+        '20': 1580.00   
     },
     'B': {
         '2': 390.00,   
         '5': 650.00,  
         '10': 950.00,   
         '20': 1700.00  
+    },
+    'ADC_A': {
+        '2': 360.00,  
+        '5': 555.00,  
+        '10': 880.00,   
+        '20': 1580.00   
+    },
+    'ADC_B': {
+        '2': 390.00,   
+        '5': 650.00,  
+        '10': 950.00,   
+        '20': 1700.00    
     },
     'AB': {
         '2': 770.00,   
@@ -105,18 +117,46 @@ const VALORES_AULAS_EXTRAS = {
     }
 };
 
-const TAXA_FIXA_ORCAMENTO = 811.96;
+// TAXAS DO ORÇAMENTO (uma para cada tipo de processo)
+const TAXAS_ORCAMENTO = {
+    INICIAL: 811.96,               // valor da taxa de INICIAL A ou B
+    INICIALAB: 927.76,             // valor da taxa de INICIAL AB
+    ADICAO_A: 550.68,            // valor da taxa de adição
+    ADICAO_B: 550.68,            // valor da taxa de adição
+    MUDANCA: 782.91,           // valor da taxa de mudança
+    RECICLAGEM: 231.60         // valor da taxa de reciclagem
+};
+
+// Qual taxa cada serviço usa (as chaves são os values do select #tipoProcesso)
+const TIPO_TAXA_POR_PROCESSO = {
+    'A':     'INICIAL',
+    'B':     'INICIAL',
+    'AB':    'INICIALAB',
+    'ADC_A': 'ADICAO_A',
+    'ADC_B': 'ADICAO_B',
+    'D':     'MUDANCA',
+    'REAB':  'RECICLAGEM'
+};
+
+function obterValorTaxaPorProcesso(tipo) {
+    const chave = TIPO_TAXA_POR_PROCESSO[tipo] || 'INICIAL_MUDANCA';
+    return TAXAS_ORCAMENTO[chave] || 0;
+}
 
 function obterDadosOrcamentoComTaxas() {
     const checkboxTaxas = document.getElementById('incluirTaxas');
+    const selectProc = document.getElementById('tipoProcesso');
     const incluirTaxas = checkboxTaxas?.checked === true;
+
+    const valorTaxa = obterValorTaxaPorProcesso(selectProc?.value);
+    const valorFormatado = valorTaxa.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
     return {
         incluirTaxas,
-        taxa: incluirTaxas ? TAXA_FIXA_ORCAMENTO : 0,
-        taxasTexto: incluirTaxas
-            ? TAXA_FIXA_ORCAMENTO.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-            : 'Não incluídas'
+        valorTaxa,     
+        valorTaxaTexto: valorFormatado,
+        taxa: incluirTaxas ? valorTaxa : 0,
+        taxasTexto: incluirTaxas ? valorFormatado : 'Não inclusas'
     };
 }
 
@@ -238,8 +278,8 @@ function calcularOrcamento() {
     const txtTaxas = document.getElementById('txtValorTaxas');
     if (txtTaxas) {
         txtTaxas.textContent = dadosTaxas.incluirTaxas
-            ? `Taxas incluídas: ${dadosTaxas.taxasTexto}`
-            : `Adicionar ${TAXA_FIXA_ORCAMENTO.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
+            ? `Taxas inclusas: ${dadosTaxas.taxasTexto}`
+            : `Adicionar ${dadosTaxas.valorTaxaTexto}`;
     }
 
     return total;
