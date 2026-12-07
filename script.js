@@ -81,7 +81,7 @@ const PRECOS_BASE = {
 const VALORES_AULAS_EXTRAS = {
     'A': {
         '2': 380.00,  
-        '5': 600.00,  
+        '5': 575.00,  
         '10': 900.00,   
         '20': 1600.00   
     },
